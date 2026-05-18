@@ -146,3 +146,90 @@ def read_abnormal_events(
                 event_states[event_type_name].append(_event)
 
     return (n, local_configurations, event_states)
+
+
+def _swap_allowed(swap, convert, allowed_species):
+    """Return True if both candidates of a swap have species in allowed_species."""
+    for cand in (swap.first, swap.second):
+        name = convert.species_index_to_name(cand.species_index)
+        site_list = (
+            allowed_species
+            if isinstance(allowed_species[0], str)
+            else allowed_species[cand.asymmetric_unit_index]
+        )
+        if name not in site_list:
+            return False
+    return True
+
+
+def get_canonical_swaps(system, allowed_species=None):
+    """Get canonical Monte Carlo swap types, optionally filtered by species.
+
+    Parameters
+    ----------
+    system : libcasm.clexmonte.System
+        The system.
+    allowed_species : list[str] or list[list[str]] or None
+        If None, all swaps are returned. If a list of species names, only
+        swaps where both candidates are among those species are returned. If a
+        list of lists, ``allowed_species[asym]`` gives the allowed species for
+        asymmetric unit index ``asym``.
+
+    Returns
+    -------
+    list[libcasm.monte.events.OccSwap]
+    """
+    swaps = system.canonical_swaps()
+    if allowed_species is None:
+        return swaps
+    return [s for s in swaps if _swap_allowed(s, system.convert, allowed_species)]
+
+
+def get_semigrand_canonical_swaps(system, allowed_species=None):
+    """Get semi-grand canonical swap types, optionally filtered by species.
+
+    Parameters
+    ----------
+    system : libcasm.clexmonte.System
+        The system.
+    allowed_species : list[str] or list[list[str]] or None
+        If None, all swaps are returned. If a list of species names, only
+        swaps where both candidates are among those species are returned. If a
+        list of lists, ``allowed_species[asym]`` gives the allowed species for
+        asymmetric unit index ``asym``.
+
+    Returns
+    -------
+    list[libcasm.monte.events.OccSwap]
+    """
+    swaps = system.semigrand_canonical_swaps()
+    if allowed_species is None:
+        return swaps
+    return [s for s in swaps if _swap_allowed(s, system.convert, allowed_species)]
+
+
+def get_semigrand_canonical_multiswaps(system, allowed_species=None):
+    """Get semi-grand canonical multiswap types, optionally filtered by species.
+
+    Parameters
+    ----------
+    system : libcasm.clexmonte.System
+        The system.
+    allowed_species : list[str] or list[list[str]] or None
+        If None, all multiswaps are returned. If a list of species names,
+        only multiswaps where every constituent swap's candidates are among
+        those species are returned. If a list of lists,
+        ``allowed_species[asym]`` gives the allowed species for asymmetric unit
+        index ``asym``.
+
+    Returns
+    -------
+    list[libcasm.monte.events.MultiOccSwap]
+    """
+    multiswaps = system.semigrand_canonical_multiswaps()
+    if allowed_species is None:
+        return multiswaps
+    return [
+        ms for ms in multiswaps
+        if all(_swap_allowed(s, system.convert, allowed_species) for s in ms.swaps.keys())
+    ]

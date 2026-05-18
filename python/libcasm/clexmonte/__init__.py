@@ -57,6 +57,9 @@ from ._RunData import (
     RunDataOutputParams,
 )
 from ._system_methods import (
+    get_canonical_swaps,
+    get_semigrand_canonical_multiswaps,
+    get_semigrand_canonical_swaps,
     make_system_event_info,
     read_abnormal_events,
 )
