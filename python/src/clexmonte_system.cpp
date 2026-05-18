@@ -189,6 +189,10 @@ PYBIND11_MODULE(_clexmonte_system, m) {
           libcasm.composition.CompositionCalculator: Calculator for total and \
           sublattice compositions from an integer occupation array.
           )pbdoc")
+      .def_readonly("convert", &clexmonte::System::convert,
+                    R"pbdoc(
+          libcasm.monte.events.Conversions: Index conversion for the prim.
+          )pbdoc")
       .def_property_readonly(
           "species_list",
           [](clexmonte::System &m) -> std::vector<xtal::Molecule> const & {
